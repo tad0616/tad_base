@@ -1018,6 +1018,9 @@ const formData = fields => {
 	return fd;
 };
 
+// upload.php、browse.php 寫入請求要帶的 XOOPS Token（CkEditor5::render() 輸出在 <meta name="ck5-token">）
+const tokenHeaders = () => ({ 'X-CK5-Token': document.querySelector('meta[name="ck5-token"]')?.content || '' });
+
 // 選檔器（仿 elFinder 版面）：左側資料夾樹、上方圖示工具列、下方狀態列
 // 單擊選取、雙擊開啟資料夾或插入檔案；上傳可按鈕或拖曳（可多檔）
 // 改名、剪下／貼上（搬移）、刪除限模組管理員，網址異動會同步更新文章
@@ -1056,7 +1059,7 @@ function openBrowser(browseUrl, title, onPick, startType = 'image') {
 		return url;
 	};
 	async function request(file, body, at) {
-		const r = await fetch(endpoint(file, at), body ? { method: 'POST', body } : {})
+		const r = await fetch(endpoint(file, at), body ? { method: 'POST', body, headers: tokenHeaders() } : {})
 			.then(x => x.json()).catch(() => ({ error: { message: t('Connection failed') } }));
 		if (r.error) {
 			message.textContent = r.error.message || String(r.error);
@@ -1580,7 +1583,7 @@ function PasteRemoteImage(editor) {
 		return;
 	}
 	const localize = async src => {
-		const res = await fetch(uploadUrl, { method: 'POST', body: new URLSearchParams({ url: src }) }).then(r => r.json()).catch(() => null);
+		const res = await fetch(uploadUrl, { method: 'POST', body: new URLSearchParams({ url: src }), headers: tokenHeaders() }).then(r => r.json()).catch(() => null);
 		if (!res?.url) {
 			return;
 		}
@@ -1673,8 +1676,8 @@ export function createEditor(element, { uploadUrl, browseUrl, placeholder = '', 
 		// 原始碼模式語法高亮（sourceeditingcodemirror.js，CodeMirror 5 選項）
 		sourceEditingCodeMirror: { options: { mode: 'htmlmixed', lineNumbers: true, lineWrapping: true, viewportMargin: Infinity } },
 		table: { contentToolbar: ['tableColumn', 'tableRow', 'mergeTableCells', 'tableProperties', 'tableCellProperties'] },
-		// 同目錄 upload.php：需登入、同站來源，回傳 {url} 符合 SimpleUploadAdapter
-		simpleUpload: { uploadUrl }
+		// 同目錄 upload.php：需登入、同站來源、XOOPS Token，回傳 {url} 符合 SimpleUploadAdapter
+		simpleUpload: { uploadUrl, headers: tokenHeaders() }
 	}).then(editor => {
 		editor.ui.element.after(editor.plugins.get('WordCount').wordCountContainer);
 		if (height) {

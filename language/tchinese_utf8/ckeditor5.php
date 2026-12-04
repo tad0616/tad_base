@@ -33,3 +33,5 @@ define('_MD_CK5_SAVE_FAIL',        '存檔失敗');
 define('_MD_CK5_REMOTE_NOT_IMAGE', '外站檔案不是支援的圖片');
 define('_MD_CK5_NO_FILE',          '沒有收到檔案');
 define('_MD_CK5_BAD_EXT',          '不接受 .%s 檔案');
+define('_MD_CK5_BAD_TOKEN',        '安全驗證失敗或已逾時，請重新整理頁面後再試');
+define('_MD_CK5_BAD_MIME',         '檔案內容（%s）與副檔名 .%s 不符');

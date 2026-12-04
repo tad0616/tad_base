@@ -1,6 +1,5 @@
 <?php
 use Xmf\Request;
-use XoopsModules\Tad_base\Tad_base;
 
 /*-----------引入檔案區--------------*/
 $GLOBALS['xoopsOption']['template_main'] = 'tad_base_admin.tpl';

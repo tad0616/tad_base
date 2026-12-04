@@ -3,6 +3,7 @@
 use Xmf\Request;
 
 require_once dirname(__DIR__, 4) . '/mainfile.php';
+require_once dirname(__DIR__, 2) . '/class/CkEditor5.php';
 xoops_loadLanguage('ckeditor5', 'tad_base');
 header('Content-Type: application/json; charset=utf-8');
 
@@ -23,11 +24,16 @@ function ck5_same_site($url)
     && $port($a) === $port($b);
 }
 
-// 寫入動作（上傳、建資料夾、刪除）只接受本站發出的請求（Origin 優先，沒有才看 Referer）
+// 寫入動作（上傳、建資料夾、改名、刪除）：須為本站發出的請求（Origin 優先，沒有才看 Referer），
+// 且 X-CK5-Token 標頭帶有 CkEditor5::token() 發出的 XOOPS Token（不清除，同一頁可連續上傳）
 function ck5_require_same_origin()
 {
     if (!ck5_same_site($_SERVER['HTTP_ORIGIN'] ?? $_SERVER['HTTP_REFERER'] ?? '')) {
         ck5_fail(_MD_CK5_ILLEGAL, 403);
+    }
+    $token = Request::getString('HTTP_X_CK5_TOKEN', '', 'SERVER');
+    if ($token === '' || !$GLOBALS['xoopsSecurity']->check(false, $token, \XoopsModules\Tad_base\CkEditor5::TOKEN_NAME)) {
+        ck5_fail(_MD_CK5_BAD_TOKEN, 403);
     }
 }
 

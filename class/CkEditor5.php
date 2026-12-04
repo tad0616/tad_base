@@ -12,6 +12,10 @@ defined('XOOPS_ROOT_PATH') || exit('Restricted access');
  */
 class CkEditor5
 {
+    // 上傳、選檔器寫入用的 XOOPS Token 名稱與效期（秒）；同一 session 共用一組，避免編輯久了逾時
+    public const TOKEN_NAME = 'CK5';
+    public const TOKEN_TTL  = 43200;
+
     public $xoopsDirName;
     public $ColName;
     public $ColID;
@@ -97,6 +101,23 @@ class CkEditor5
         return "<link rel='stylesheet' href='{$href}'>";
     }
 
+    //取得上傳、選檔器用的 Token：沿用 session 裡還有一小時以上效期的那組，否則建立新的
+    public static function token()
+    {
+        $security = $GLOBALS['xoopsSecurity'] ?? null;
+        if (!is_object($security)) {
+            return '';
+        }
+        $saved = $_SESSION['ck5_token'] ?? null;
+        if (is_array($saved) && is_string($saved['token'] ?? null) && (int) ($saved['expire'] ?? 0) > time() + 3600
+            && $security->check(false, $saved['token'], self::TOKEN_NAME)) {
+            return $saved['token'];
+        }
+        $token                 = $security->createToken(self::TOKEN_TTL, self::TOKEN_NAME);
+        $_SESSION['ck5_token'] = ['token' => $token, 'expire' => time() + self::TOKEN_TTL];
+        return $token;
+    }
+
     public function render()
     {
         global $xoTheme;
@@ -116,7 +137,14 @@ class CkEditor5
             "{$pkg_url}/fonts.css",
         ], $this->ContentsCss);
 
+        // Token 放在 <meta name="ck5-token">，main.js 送出上傳與選檔器寫入請求時帶在 X-CK5-Token 標頭
+        $token  = self::token();
         $editor = '';
+        if ($xoTheme) {
+            $xoTheme->addMeta('meta', 'ck5-token', $token);
+        } else {
+            $editor .= "<meta name='ck5-token' content='" . htmlspecialchars($token, ENT_QUOTES) . "'>\n";
+        }
         foreach ($css as $href) {
             if ($xoTheme) {
                 $xoTheme->addStylesheet($href);

@@ -26,6 +26,48 @@ function ck5_file_ext()
     return array_diff(array_map(fn($e) => ltrim($e, '.'), $exts), CK5_DENY_EXT);
 }
 
+// 一般檔案以內容判斷 MIME：表中的副檔名須符合對應 MIME；不在表中的副檔名至少不能是下方 CK5_DENY_MIME
+// Office 舊格式（OLE）與 OOXML／ODF（ZIP）依 libmagic 版本可能回報通用類型，一併接受
+const CK5_FILE_MIME = [
+    'pdf'  => ['application/pdf'],
+    'txt'  => ['text/plain'],
+    'csv'  => ['text/plain', 'text/csv', 'application/csv'],
+    'rtf'  => ['text/rtf', 'application/rtf'],
+    'doc'  => ['application/msword', 'application/vnd.ms-office', 'application/cdfv2', 'application/x-ole-storage'],
+    'xls'  => ['application/vnd.ms-excel', 'application/msword', 'application/vnd.ms-office', 'application/cdfv2', 'application/x-ole-storage'],
+    'ppt'  => ['application/vnd.ms-powerpoint', 'application/msword', 'application/vnd.ms-office', 'application/cdfv2', 'application/x-ole-storage'],
+    'docx' => ['application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/zip', 'application/octet-stream'],
+    'xlsx' => ['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/zip', 'application/octet-stream'],
+    'pptx' => ['application/vnd.openxmlformats-officedocument.presentationml.presentation', 'application/zip', 'application/octet-stream'],
+    'odt'  => ['application/vnd.oasis.opendocument.text', 'application/zip'],
+    'ods'  => ['application/vnd.oasis.opendocument.spreadsheet', 'application/zip'],
+    'odp'  => ['application/vnd.oasis.opendocument.presentation', 'application/zip'],
+    'zip'  => ['application/zip', 'application/x-zip-compressed'],
+    '7z'   => ['application/x-7z-compressed'],
+    'rar'  => ['application/x-rar', 'application/vnd.rar', 'application/x-rar-compressed'],
+    'mp3'  => ['audio/mpeg', 'audio/mp3', 'application/octet-stream'],
+    'm4a'  => ['audio/mp4', 'audio/x-m4a', 'video/mp4'],
+    'wav'  => ['audio/wav', 'audio/x-wav', 'audio/vnd.wave'],
+    'ogg'  => ['audio/ogg', 'video/ogg', 'application/ogg'],
+    'mp4'  => ['video/mp4'],
+    'webm' => ['video/webm', 'audio/webm'],
+];
+const CK5_DENY_MIME = [
+    'text/html', 'application/xhtml+xml', 'image/svg+xml', 'text/xml', 'application/xml', 'text/javascript', 'application/javascript',
+    'text/x-php', 'application/x-php', 'application/x-httpd-php', 'text/x-shellscript', 'application/x-sh',
+    'application/x-dosexec', 'application/x-msdownload', 'application/x-executable', 'application/x-sharedlib',
+];
+
+// 回傳 true 表示 MIME 與副檔名相符；$mime 由 finfo 偵測
+function ck5_mime_ok($ext, $mime)
+{
+    $mime = strtolower($mime);
+    if (in_array($mime, CK5_DENY_MIME, true)) {
+        return false;
+    }
+    return !isset(CK5_FILE_MIME[$ext]) || in_array($mime, CK5_FILE_MIME[$ext], true);
+}
+
 // 以內容判斷圖片格式，副檔名由格式決定（不信任原始檔名）；不收 SVG（可夾帶 script）
 function ck5_image_ext($info)
 {
@@ -173,6 +215,13 @@ if (isset($_FILES['upload'])) {
         $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
         if ($ext === '' || !in_array($ext, ck5_file_ext(), true)) {
             ck5_fail(sprintf(_MD_CK5_BAD_EXT, $ext));
+        }
+        if (!class_exists('finfo')) {
+            ck5_fail(_MD_CK5_UPLOAD_FAIL, 500); // 沒有 fileinfo 擴充就無法檢查內容，不收
+        }
+        $mime = (string) (new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);
+        if (!ck5_mime_ok($ext, $mime)) {
+            ck5_fail(sprintf(_MD_CK5_BAD_MIME, $mime, $ext));
         }
     }
     if (!$ext) {

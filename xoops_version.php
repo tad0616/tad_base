@@ -14,7 +14,7 @@ $modversion['image']       = 'images/logo.png';
 $modversion['dirname']     = basename(dirname(__FILE__));
 
 //---模組狀態資訊---//
-$modversion['release_date']        = '2025-09-10';
+$modversion['release_date']        = '2026-12-04';
 $modversion['module_website_url']  = 'https://github.com/tad0616/tad_base';
 $modversion['module_website_name'] = 'github';
 $modversion['module_status']       = 'release';
@@ -46,18 +46,9 @@ $modversion['adminmenu']  = 'admin/menu.php';
 $modversion['hasMain'] = 0;
 // $modversion['sub'][] = ['name' => '子選項文字', 'url' => '子選項連結位址'];
 
-//---模組自動功能---//
-// $modversion['onInstall'] = "include/onInstall.php";
-// $modversion['onUpdate'] = "include/onUpdate.php";
-// $modversion['onUninstall'] = "include/onUninstall.php";
-
 //---樣板設定---//
 $modversion['templates'][] = ['file' => 'tad_base_admin.tpl', 'description' => '後台共同樣板'];
 $modversion['templates'][] = ['file' => 'tad_base_index.tpl', 'description' => '前台共同樣板'];
-
-//---搜尋---//
-// $modversion['hasSearch'] = 1;
-// $modversion['search'] = ['file' => 'include/search.php', 'func' => '搜尋函數名稱'];
 
 //---區塊設定---//
 // $modversion['blocks'][] = [

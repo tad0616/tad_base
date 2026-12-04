@@ -1,7 +1,6 @@
 <?php
 use Xmf\Request;
 use XoopsModules\Tadtools\Utility;
-use XoopsModules\Tad_base\Tad_base;
 
 /*-----------引入檔案區--------------*/
 require_once __DIR__ . '/header.php';

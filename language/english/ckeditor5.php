@@ -33,3 +33,5 @@ define('_MD_CK5_SAVE_FAIL',        'Failed to save the file');
 define('_MD_CK5_REMOTE_NOT_IMAGE', 'The remote file is not a supported image');
 define('_MD_CK5_NO_FILE',          'No file received');
 define('_MD_CK5_BAD_EXT',          '.%s files are not accepted');
+define('_MD_CK5_BAD_TOKEN',        'Security check failed or expired. Please reload the page and try again.');
+define('_MD_CK5_BAD_MIME',         'The file content (%s) does not match the .%s extension');
