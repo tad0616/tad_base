@@ -3,7 +3,7 @@ $modversion = [];
 
 //---模組基本資訊---//
 $modversion['name']        = 'Tad Base 工具包';
-$modversion['version']     = $_SESSION['xoops_version'] >= 20511 ? '1.0.0-Stable' : '1.0';
+$modversion['version']     = ($_SESSION['xoops_version'] ?? 0) >= 20511 ? '1.0.0-Stable' : '1.0';
 $modversion['description'] = '支援PHP8以上的工具包';
 $modversion['author']      = 'tad';
 $modversion['credits']     = '';

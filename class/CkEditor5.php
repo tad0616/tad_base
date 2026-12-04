@@ -1,6 +1,8 @@
 <?php
 namespace XoopsModules\Tad_base;
 
+defined('XOOPS_ROOT_PATH') || exit('Restricted access');
+
 /*
  * 與 XoopsModules\Tadtools\CkEditor 相同介面，換 use 即可替換
  * use XoopsModules\Tad_base\CkEditor5 as CkEditor;
@@ -119,7 +121,7 @@ class CkEditor5
             if ($xoTheme) {
                 $xoTheme->addStylesheet($href);
             } else {
-                $editor .= "<link rel='stylesheet' href='{$href}'>\n";
+                $editor .= "<link rel='stylesheet' href='" . htmlspecialchars((string) $href, ENT_QUOTES) . "'>\n";
             }
         }
         // CK4 相容層要在舊模組 inline script 前載入（xoTheme 放 head）
@@ -142,8 +144,8 @@ class CkEditor5
             });</script>\n";
         }
 
-        $width  = is_numeric($this->Width) ? "{$this->Width}px" : $this->Width;
-        $height = is_numeric($this->Height) ? "{$this->Height}px" : $this->Height;
+        $width  = htmlspecialchars(is_numeric($this->Width) ? "{$this->Width}px" : (string) $this->Width, ENT_QUOTES);
+        $height = htmlspecialchars(is_numeric($this->Height) ? "{$this->Height}px" : (string) $this->Height, ENT_QUOTES);
         $id     = htmlspecialchars($this->ColID, ENT_QUOTES);
         $name   = htmlspecialchars($this->ColName, ENT_QUOTES);
         // 同 CK4：[ 轉成 &#91;，避免 xlanguage 等輸出過濾把內容裡的 [xx] 當成標籤處理

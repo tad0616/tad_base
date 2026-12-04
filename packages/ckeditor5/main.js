@@ -1574,13 +1574,13 @@ function CodeBlockHighlight(editor) {
 
 // 取代 CK4 pasteUploadImage 的 pasteUploadImageUrlApi：貼上的外站圖片下載到本站
 function PasteRemoteImage(editor) {
-	// 外站圖片轉存與上傳共用 upload.php（?url=）
+	// 外站圖片轉存與上傳共用 upload.php（POST url=）
 	const uploadUrl = editor.config.get('simpleUpload.uploadUrl');
 	if (!uploadUrl) {
 		return;
 	}
 	const localize = async src => {
-		const res = await fetch(`${uploadUrl}&url=${encodeURIComponent(src)}`).then(r => r.json()).catch(() => null);
+		const res = await fetch(uploadUrl, { method: 'POST', body: new URLSearchParams({ url: src }) }).then(r => r.json()).catch(() => null);
 		if (!res?.url) {
 			return;
 		}

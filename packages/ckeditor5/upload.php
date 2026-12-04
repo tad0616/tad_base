@@ -119,7 +119,8 @@ function ck5_fetch_remote($url, $maxBytes)
         ck5_fail(_MD_CK5_DNS_FAIL);
     }
     foreach ($ips as $ip) {
-        if (!filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
+        // GLOBAL_RANGE 另外擋下 100.64.0.0/10（CGNAT）等非公網位址
+        if (!filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE | FILTER_FLAG_GLOBAL_RANGE)) {
             ck5_fail(_MD_CK5_PRIVATE_IP);
         }
     }
@@ -149,6 +150,10 @@ function ck5_fetch_remote($url, $maxBytes)
     return $data;
 }
 
+// 會寫檔的動作只收 POST，避免站內 <img src="upload.php?url=…"> 以瀏覽者身分觸發轉存
+if (Request::getMethod() !== 'POST') {
+    ck5_fail(_MD_CK5_ILLEGAL, 405);
+}
 ck5_require_same_origin();
 $fallback = date('YmdHis_') . bin2hex(random_bytes(4));
 $dir      = ck5_current_dir(true);
@@ -192,7 +197,7 @@ if (isset($_FILES['upload'])) {
     if (!move_uploaded_file($file['tmp_name'], $dir . $name)) {
         ck5_fail(_MD_CK5_SAVE_FAIL, 500);
     }
-} elseif (($url = Request::getString('url')) !== '') {
+} elseif (($url = Request::getString('url', '', 'POST')) !== '') {
     if (ck5_same_site($url)) {
         die(json_encode(['url' => $url], JSON_UNESCAPED_SLASHES)); // 本站圖片不用轉存
     }
