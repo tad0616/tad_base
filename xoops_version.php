@@ -3,7 +3,7 @@ $modversion = [];
 
 //---模組基本資訊---//
 $modversion['name']        = 'Tad Base 工具包';
-$modversion['version']     = ($_SESSION['xoops_version'] ?? 0) >= 20511 ? '1.0.0-Stable' : '1.0';
+$modversion['version']     = ($_SESSION['xoops_version'] ?? 0) >= 20511 ? '1.1.0-Stable' : '1.1';
 $modversion['description'] = '支援PHP8以上的工具包';
 $modversion['author']      = 'tad';
 $modversion['credits']     = '';
@@ -21,6 +21,7 @@ $modversion['module_status']       = 'release';
 $modversion['author_website_url']  = 'https://www.tad0616.net';
 $modversion['author_website_name'] = 'Tad';
 $modversion['min_php']             = 8.3;
+$modversion['min_xoops']           = '2.5.11';
 
 //---paypal資訊---//
 $modversion['paypal'] = [
